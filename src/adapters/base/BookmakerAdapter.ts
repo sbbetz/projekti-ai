@@ -1,5 +1,16 @@
 import type { BookmakerInfo, ScrapedMarket, Sport } from "@domain/types.ts";
 
+export interface ScrapedEvent {
+  eventInfo: {
+    homeTeam: string;
+    awayTeam: string;
+    startTime: number | null;
+    league: string | null;
+  };
+  sport: Sport | null;
+  markets: ScrapedMarket[];
+}
+
 export interface BookmakerAdapter {
   readonly info: BookmakerInfo;
   readonly urlPatterns: ReadonlyArray<string>;
@@ -26,4 +37,11 @@ export interface BookmakerAdapter {
 
   /** Returns DOM nodes to observe for mutations (odds updates). */
   getObservationTargets(document: Document): Node[];
+
+  /**
+   * Optional: scrape multiple events from a lobby/listing page.
+   * Returns per-event data (team names + markets).
+   * When implemented, the content script prefers this over scrape()+extractEventInfo().
+   */
+  scrapeAll?(document: Document, url: string): ScrapedEvent[];
 }

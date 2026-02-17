@@ -112,6 +112,8 @@ export interface ArbitrageOpportunity {
     eventUrl: string;
   }>;
   readonly impliedProbabilitySum: number;
+  readonly marginPercent: number;
+  readonly isArbitrage: boolean;
   readonly roiPercent: number;
   readonly detectedAt: number;
   readonly stakeDistribution?: StakeDistribution;
@@ -134,5 +136,5 @@ export const DEFAULT_SETTINGS: UserSettings = {
   minRoiPercent: 0.5,
   refreshIntervalMs: 10_000,
   enableNotifications: true,
-  enabledBookmakers: ["bet365", "pinnacle", "unibet", "williamhill"],
+  enabledBookmakers: ["bet365", "pinnacle", "unibet", "williamhill", "veikkaus"],
 };

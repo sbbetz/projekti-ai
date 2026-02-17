@@ -19,15 +19,15 @@ export function EmptyState() {
         </svg>
       </div>
       <p className="text-sm font-medium text-gray-300 mb-1">
-        No arbitrage opportunities found
+        No bookmaker tabs detected
       </p>
       <p className="text-xs text-gray-500 max-w-[280px]">
-        Open the same match on multiple bookmaker sites. ArbScout will
-        automatically compare odds and detect arbitrage.
+        Open a supported bookmaker site to start. ArbScout will
+        automatically compare odds across bookmakers.
       </p>
       <div className="mt-4 text-xs text-gray-600">
         <p className="font-medium mb-1">Supported bookmakers:</p>
-        <p>Pinnacle, Bet365, Unibet, William Hill</p>
+        <p>Pinnacle, Bet365, Unibet, William Hill, Veikkaus</p>
       </div>
     </div>
   );

@@ -11,6 +11,14 @@ interface StoredMarketEntry {
   event: SportEvent;
 }
 
+export interface SerializedAggregator {
+  data: Array<{
+    eventId: string;
+    markets: Array<{ marketType: MarketType; entries: StoredMarketEntry[] }>;
+  }>;
+  events: Array<{ id: string; ev: SportEvent }>;
+}
+
 export class OddsAggregator {
   private data = new Map<string, Map<MarketType, StoredMarketEntry[]>>();
   private events = new Map<string, SportEvent>();
@@ -50,7 +58,7 @@ export class OddsAggregator {
     }
   }
 
-  buildCrossBookmakerMarkets(): MarketAcrossBookmakers[] {
+  buildCrossBookmakerMarkets(minBookmakers = 1): MarketAcrossBookmakers[] {
     const result: MarketAcrossBookmakers[] = [];
 
     for (const [eventId, marketMap] of this.data) {
@@ -59,7 +67,7 @@ export class OddsAggregator {
 
       for (const [marketType, entries] of marketMap) {
         const uniqueBookmakers = new Set(entries.map((e) => e.bookmakerSlug));
-        if (uniqueBookmakers.size < 2) continue;
+        if (uniqueBookmakers.size < minBookmakers) continue;
 
         const entriesByOutcome = new Map<
           number,
@@ -111,6 +119,36 @@ export class OddsAggregator {
         this.data.delete(eventId);
         this.events.delete(eventId);
       }
+    }
+  }
+
+  /** Serialize state to a plain object for chrome.storage.session */
+  serialize(): SerializedAggregator {
+    const data: SerializedAggregator["data"] = [];
+    for (const [eventId, marketMap] of this.data) {
+      const markets: Array<{ marketType: MarketType; entries: StoredMarketEntry[] }> = [];
+      for (const [marketType, entries] of marketMap) {
+        markets.push({ marketType, entries });
+      }
+      data.push({ eventId, markets });
+    }
+    const events = Array.from(this.events.entries()).map(([id, ev]) => ({ id, ev }));
+    return { data, events };
+  }
+
+  /** Restore state from a serialized snapshot */
+  restore(snapshot: SerializedAggregator): void {
+    this.data.clear();
+    this.events.clear();
+    for (const { id, ev } of snapshot.events) {
+      this.events.set(id, ev);
+    }
+    for (const { eventId, markets } of snapshot.data) {
+      const marketMap = new Map<MarketType, StoredMarketEntry[]>();
+      for (const { marketType, entries } of markets) {
+        marketMap.set(marketType, entries);
+      }
+      this.data.set(eventId, marketMap);
     }
   }
 

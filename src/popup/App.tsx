@@ -12,8 +12,9 @@ export function App() {
   const { settings, updateSettings } = useSettings();
   const [showSettings, setShowSettings] = useState(false);
 
+  // Filter: show all non-arb markets, but only arbs above min ROI threshold
   const filteredOpportunities = opportunities.filter(
-    (opp) => opp.roiPercent >= settings.minRoiPercent
+    (opp) => !opp.isArbitrage || opp.roiPercent >= settings.minRoiPercent
   );
 
   return (

@@ -21,6 +21,8 @@ const BOOKMAKER_NAMES: Record<string, string> = {
   bet365: "Bet365",
   unibet: "Unibet",
   williamhill: "William Hill",
+  veikkaus: "Veikkaus",
+  ibet: "iBet",
 };
 
 export function StatusIndicator({ bookmakers }: StatusIndicatorProps) {

@@ -12,9 +12,13 @@
   "host_permissions": [
     "https://www.bet365.com/*",
     "https://www.pinnacle.com/*",
+    "https://www.pinnacle.bet/*",
     "https://*.unibet.com/*",
     "https://*.unibet.co.uk/*",
-    "https://sports.williamhill.com/*"
+    "https://sports.williamhill.com/*",
+    "https://www.veikkaus.fi/*",
+    "https://www.ibet.com/*",
+    "https://*.ibetplayground.net/*"
   ],
   "background": {
     "service_worker": "background.js",
@@ -25,12 +29,17 @@
       "matches": [
         "https://www.bet365.com/*",
         "https://www.pinnacle.com/*",
+        "https://www.pinnacle.bet/*",
         "https://*.unibet.com/*",
         "https://*.unibet.co.uk/*",
-        "https://sports.williamhill.com/*"
+        "https://sports.williamhill.com/*",
+        "https://www.veikkaus.fi/*",
+        "https://www.ibet.com/*",
+        "https://*.ibetplayground.net/*"
       ],
       "js": ["content.js"],
-      "run_at": "document_idle"
+      "run_at": "document_idle",
+      "all_frames": true
     }
   ],
   "action": {

@@ -8,6 +8,7 @@ const MARKET_TYPE_MAP: Record<string, MarketType> = {
   "match result": MarketType.MatchWinner,
   "full time result": MarketType.MatchWinner,
   "over/under": MarketType.OverUnder,
+  "over-under": MarketType.OverUnder,
   "total": MarketType.OverUnder,
   "totals": MarketType.OverUnder,
   "over under": MarketType.OverUnder,

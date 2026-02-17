@@ -5,12 +5,16 @@ import type {
 } from "../types.ts";
 
 /**
- * Detects arbitrage in a single market across bookmakers.
+ * Analyzes a single market across bookmakers.
  *
- * An arbitrage exists when:
- *   sum(1 / bestOdds_i) < 1.0
+ * For each outcome, selects the highest odds across all bookmakers,
+ * then calculates:
+ *   - impliedProbabilitySum = sum(1 / bestOdds_i)
+ *   - marginPercent = (sum - 1) * 100  (negative = arbitrage)
+ *   - isArbitrage = sum < 1.0
+ *   - roiPercent = (1 / sum - 1) * 100  (when arb exists, else 0)
  *
- * ROI% = (1 / sum - 1) * 100
+ * Returns null only for invalid markets (not 2-3 outcomes, or empty entries).
  */
 export function detectArbitrage(
   market: MarketAcrossBookmakers
@@ -44,9 +48,9 @@ export function detectArbitrage(
     0
   );
 
-  if (impliedProbabilitySum >= 1.0) return null;
-
-  const roiPercent = (1 / impliedProbabilitySum - 1) * 100;
+  const isArbitrage = impliedProbabilitySum < 1.0;
+  const marginPercent = (impliedProbabilitySum - 1) * 100;
+  const roiPercent = isArbitrage ? (1 / impliedProbabilitySum - 1) * 100 : 0;
 
   return {
     id: `arb_${market.event.id}_${market.marketType}_${Date.now()}`,
@@ -54,28 +58,58 @@ export function detectArbitrage(
     marketType: market.marketType,
     bestOdds,
     impliedProbabilitySum,
+    marginPercent,
+    isArbitrage,
     roiPercent,
     detectedAt: Date.now(),
   };
 }
 
 /**
- * Scans all aggregated markets and returns detected arbitrage opportunities
- * sorted by ROI descending.
+ * Analyzes all aggregated markets and returns results sorted:
+ * arbitrage opportunities first (by ROI desc), then non-arb markets
+ * (by margin asc — closest to arbitrage first).
+ */
+export function analyzeMarkets(
+  markets: MarketAcrossBookmakers[]
+): ArbitrageOpportunity[] {
+  const results: ArbitrageOpportunity[] = [];
+
+  for (const market of markets) {
+    const analysis = detectArbitrage(market);
+    if (analysis !== null) {
+      results.push(analysis);
+    }
+  }
+
+  // Market type priority: 1X2 first, then others
+  const typePriority: Record<string, number> = {
+    match_winner: 0,
+    over_under: 1,
+    btts: 2,
+    double_chance: 3,
+    asian_handicap: 4,
+  };
+  const pri = (m: ArbitrageOpportunity) => typePriority[m.marketType] ?? 9;
+
+  return results.sort((a, b) => {
+    if (a.isArbitrage && !b.isArbitrage) return -1;
+    if (!a.isArbitrage && b.isArbitrage) return 1;
+    // Within same arb/non-arb group: market type priority first
+    const tp = pri(a) - pri(b);
+    if (tp !== 0) return tp;
+    if (a.isArbitrage && b.isArbitrage) return b.roiPercent - a.roiPercent;
+    return a.marginPercent - b.marginPercent;
+  });
+}
+
+/**
+ * @deprecated Use analyzeMarkets() instead.
  */
 export function scanForArbitrage(
   markets: MarketAcrossBookmakers[]
 ): ArbitrageOpportunity[] {
-  const opportunities: ArbitrageOpportunity[] = [];
-
-  for (const market of markets) {
-    const arb = detectArbitrage(market);
-    if (arb !== null) {
-      opportunities.push(arb);
-    }
-  }
-
-  return opportunities.sort((a, b) => b.roiPercent - a.roiPercent);
+  return analyzeMarkets(markets);
 }
 
 function getOutcomeName(
